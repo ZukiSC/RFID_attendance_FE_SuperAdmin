@@ -1588,6 +1588,8 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
         sessionName={`${drawerConfig.sessionType} Session (${drawerConfig.slot})`}
         sessionTime={drawerConfig.sessionTime}
         sessionDate={formatDateDisplay(startDate)}
+        hasTimeIn={drawerConfig.slot === 'IN'}
+        hasTimeOut={drawerConfig.slot === 'OUT'}
         initialAssigned={drawerConfig.initialOfficers}
         onSave={handleSaveAssignedOfficers}
       />

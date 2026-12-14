@@ -3,6 +3,7 @@ import { Search, Calendar, Clock, MapPin, Check, X } from 'lucide-react';
 import { Drawer } from '../../../components/common/Drawer';
 import { Checkbox } from '../../../components/common/Checkbox';
 import { Dropdown, type DropdownOption } from '../../../components/common/Dropdown';
+import { StudentAvatar } from '../../../components/common/DefaultAvatar';
 import { adminService } from '../../../services/adminService';
 import type { AdminRecord, LocationRecord } from '../../../types';
 
@@ -12,6 +13,7 @@ export interface AssignedOfficer {
   id: string;
   name: string;
   initials: string;
+  avatarUrl?: string | null;
   role: string;
   location: string;
   locationId?: string;
@@ -32,6 +34,8 @@ export interface AssignOfficersDrawerProps {
   sessionTime: string;
   sessionDate: string;
   sessionStatus?: 'Active' | 'Upcoming' | 'Completed';
+  hasTimeIn?: boolean;
+  hasTimeOut?: boolean;
   initialAssigned?: AssignedOfficer[];
   onSave: (assigned: AssignedOfficer[]) => void;
   zIndex?: number;
@@ -57,10 +61,16 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
   sessionTime,
   sessionDate,
   sessionStatus = 'Active',
+  hasTimeIn = true,
+  hasTimeOut = true,
   initialAssigned = EMPTY_ASSIGNED,
   onSave,
   zIndex,
 }) => {
+  const lockedDuty: DutyType | null =
+    hasTimeIn && !hasTimeOut ? 'in' : !hasTimeIn && hasTimeOut ? 'out' : null;
+  const defaultDuty: DutyType = lockedDuty ?? 'both';
+
   const [assigned, setAssigned] = useState<AssignedOfficer[]>(initialAssigned);
   const [search, setSearch] = useState('');
   const [selectedToAdd, setSelectedToAdd] = useState<{
@@ -72,7 +82,12 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      setAssigned(initialAssigned.map((a) => ({ ...a, dutyType: a.dutyType || 'both' })));
+      setAssigned(
+        initialAssigned.map((a) => ({
+          ...a,
+          dutyType: lockedDuty ?? a.dutyType ?? 'both',
+        }))
+      );
       setSelectedToAdd({});
       setSearch('');
       setLoading(true);
@@ -86,7 +101,15 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
         })
         .finally(() => setLoading(false));
     }
-  }, [isOpen, initialAssigned]);
+  }, [isOpen, initialAssigned, lockedDuty]);
+
+  const adminAvatarById = useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const adm of admins) {
+      map.set(adm.id, adm.avatar_url ?? null);
+    }
+    return map;
+  }, [admins]);
 
   const adminPool = useMemo<Omit<AssignedOfficer, 'location'>[]>(() => {
     return admins
@@ -95,11 +118,12 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
         id: adm.id,
         name: adm.name,
         initials: getInitials(adm.name),
+        avatarUrl: adm.avatar_url ?? null,
         role: 'Admin',
-        dutyType: 'both' as const,
+        dutyType: defaultDuty,
         status: 'Online' as const,
       }));
-  }, [admins]);
+  }, [admins, defaultDuty]);
 
   const filteredAdmins = useMemo(() => {
     const assignedIds = new Set(assigned.map((a) => a.id));
@@ -152,7 +176,7 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
       if (next[adminId]) {
         delete next[adminId];
       } else {
-        next[adminId] = { location: defaultLoc, dutyType: 'both' };
+        next[adminId] = { location: defaultLoc, dutyType: defaultDuty };
       }
       return next;
     });
@@ -163,7 +187,7 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
       ...prev,
       [adminId]: {
         location,
-        dutyType: prev[adminId]?.dutyType || 'both',
+        dutyType: lockedDuty ?? prev[adminId]?.dutyType ?? defaultDuty,
       },
     }));
   };
@@ -173,7 +197,7 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
       ...prev,
       [adminId]: {
         location: prev[adminId]?.location || locations[0]?.name || '',
-        dutyType,
+        dutyType: lockedDuty ?? dutyType,
       },
     }));
   };
@@ -187,11 +211,14 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
           ...found,
           location: config.location,
           locationId: locationIdByName.get(config.location),
-          dutyType: config.dutyType,
+          dutyType: lockedDuty ?? config.dutyType,
         });
       }
     }
-    const finalAssigned = [...assigned, ...newAssigned];
+    const finalAssigned = [
+      ...assigned.map((a) => ({ ...a, dutyType: lockedDuty ?? a.dutyType ?? 'both' })),
+      ...newAssigned,
+    ];
     setAssigned(finalAssigned);
     setSelectedToAdd({});
     onSave(finalAssigned);
@@ -296,46 +323,62 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
           </h3>
           <div className="mt-3 divide-y divide-[#F1EEF4]">
             {assigned.map((officer) => (
-              <div key={officer.id} className="flex items-center justify-between py-2.5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E9D5FF] text-xs font-bold text-[#6D21A8]">
-                    {officer.initials}
+              <div key={officer.id} className="py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <StudentAvatar
+                      src={officer.avatarUrl ?? adminAvatarById.get(officer.id)}
+                      alt={officer.name}
+                      className="h-8 w-8 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#24133F] truncate">{officer.name}</p>
+                      <p className="text-[11px] text-[#756883]">{officer.role}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-[#24133F]">{officer.name}</p>
-                    <p className="text-[11px] text-[#756883]">{officer.role}</p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveAssigned(officer.id)}
+                    className="rounded-lg p-1.5 text-[#756883] hover:bg-slate-100 hover:text-red-600 transition-colors cursor-pointer shrink-0"
+                    title="Remove assignment"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Dropdown
-                    value={officer.dutyType || 'both'}
-                    onChange={(newDuty) => handleChangeAssignedDutyType(officer.id, newDuty as DutyType)}
-                    options={dutyTypeOptions}
-                    buttonClassName="h-7 px-2.5 text-[11px] font-bold rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
-                    menuClassName="min-w-[130px] z-50"
-                    align="right"
-                  />
+                <div className="mt-2 flex flex-wrap items-center gap-2 pl-11">
+                  {lockedDuty ? (
+                    <span
+                      className={`inline-flex h-7 items-center rounded-xl border px-2.5 text-[11px] font-bold ${
+                        lockedDuty === 'in'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          : 'border-rose-200 bg-rose-50 text-rose-700'
+                      }`}
+                    >
+                      {lockedDuty === 'in' ? 'Time IN' : 'Time OUT'}
+                    </span>
+                  ) : (
+                    <Dropdown
+                      value={officer.dutyType || 'both'}
+                      onChange={(newDuty) => handleChangeAssignedDutyType(officer.id, newDuty as DutyType)}
+                      options={dutyTypeOptions}
+                      buttonClassName="h-7 px-2.5 text-[11px] font-bold rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
+                      menuClassName="min-w-[130px] z-50"
+                      align="left"
+                    />
+                  )}
                   {locationOptions.length > 0 ? (
                     <Dropdown
                       value={officer.location || locationOptions[0]?.value || ''}
                       onChange={(newLoc) => handleChangeAssignedLocation(officer.id, newLoc)}
                       options={locationOptions}
-                      buttonClassName="h-7 max-w-[190px] px-2.5 text-[11px] font-semibold text-[#24133F] rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
+                      buttonClassName="h-7 max-w-[220px] px-2.5 text-[11px] font-semibold text-[#24133F] rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
                       menuClassName="min-w-[200px] z-50"
-                      align="right"
+                      align="left"
                     />
                   ) : (
                     <span className="text-[11px] text-[#756883]">{officer.location || 'No location'}</span>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveAssigned(officer.id)}
-                    className="rounded-lg p-1 text-[#756883] hover:bg-slate-100 hover:text-red-600 transition-colors cursor-pointer"
-                    title="Remove assignment"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
                 </div>
               </div>
             ))}
@@ -374,53 +417,69 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
                 const isChecked = selectedToAdd[admin.id] !== undefined;
                 const selectedConfig = selectedToAdd[admin.id] || {
                   location: locations[0]?.name || '',
-                  dutyType: 'both' as DutyType,
+                  dutyType: defaultDuty,
                 };
 
                 return (
-                  <div key={admin.id} className="flex items-center justify-between py-2.5">
-                    <div className="flex items-center gap-3">
-                      <Checkbox
-                        checked={isChecked}
-                        onChange={() => handleToggleSelect(admin.id)}
-                      />
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-[#756883]">
-                        {admin.initials}
+                  <div key={admin.id} className="py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Checkbox
+                          checked={isChecked}
+                          onChange={() => handleToggleSelect(admin.id)}
+                        />
+                        <StudentAvatar
+                          src={admin.avatarUrl}
+                          alt={admin.name}
+                          className="h-8 w-8 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#24133F] truncate">{admin.name}</p>
+                          <p className="text-[11px] text-[#756883]">{admin.role}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs font-bold text-[#24133F]">{admin.name}</p>
-                        <p className="text-[11px] text-[#756883]">{admin.role}</p>
-                      </div>
+
+                      {!isChecked && (
+                        <span className="rounded-full bg-[#E4F7EB] px-2 py-0.5 text-[10px] font-bold text-[#16883F] shrink-0">
+                          {admin.status}
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {isChecked ? (
-                        <>
+                    {isChecked && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2 pl-[68px]">
+                        {lockedDuty ? (
+                          <span
+                            className={`inline-flex h-7 items-center rounded-xl border px-2.5 text-[11px] font-bold ${
+                              lockedDuty === 'in'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : 'border-rose-200 bg-rose-50 text-rose-700'
+                            }`}
+                          >
+                            {lockedDuty === 'in' ? 'Time IN' : 'Time OUT'}
+                          </span>
+                        ) : (
                           <Dropdown
                             value={selectedConfig.dutyType}
                             onChange={(newDuty) => handleChangeDutyType(admin.id, newDuty as DutyType)}
                             options={dutyTypeOptions}
                             buttonClassName="h-7 px-2.5 text-[11px] font-bold rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
                             menuClassName="min-w-[130px] z-50"
-                            align="right"
+                            align="left"
                           />
-                          {locationOptions.length > 0 && (
-                            <Dropdown
-                              value={selectedConfig.location}
-                              onChange={(newLoc) => handleChangeLocation(admin.id, newLoc)}
-                              options={locationOptions}
-                              buttonClassName="h-7 max-w-[180px] px-2.5 text-[11px] font-semibold text-[#24133F] rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
-                              menuClassName="min-w-[200px] z-50"
-                              align="right"
-                            />
-                          )}
-                        </>
-                      ) : (
-                        <span className="rounded-full bg-[#E4F7EB] px-2 py-0.5 text-[10px] font-bold text-[#16883F]">
-                          {admin.status}
-                        </span>
-                      )}
-                    </div>
+                        )}
+                        {locationOptions.length > 0 && (
+                          <Dropdown
+                            value={selectedConfig.location}
+                            onChange={(newLoc) => handleChangeLocation(admin.id, newLoc)}
+                            options={locationOptions}
+                            buttonClassName="h-7 max-w-[220px] px-2.5 text-[11px] font-semibold text-[#24133F] rounded-xl border-[#E5E0EB] bg-white shadow-none hover:border-[#451475]"
+                            menuClassName="min-w-[200px] z-50"
+                            align="left"
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })
