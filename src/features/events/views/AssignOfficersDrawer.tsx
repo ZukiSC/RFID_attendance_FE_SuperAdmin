@@ -438,12 +438,6 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
                           <p className="text-[11px] text-[#756883]">{admin.role}</p>
                         </div>
                       </div>
-
-                      {!isChecked && (
-                        <span className="rounded-full bg-[#E4F7EB] px-2 py-0.5 text-[10px] font-bold text-[#16883F] shrink-0">
-                          {admin.status}
-                        </span>
-                      )}
                     </div>
 
                     {isChecked && (
