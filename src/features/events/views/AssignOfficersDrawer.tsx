@@ -61,7 +61,7 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
   sessionName,
   sessionTime,
   sessionDate,
-  sessionStatus = 'Active',
+  sessionStatus,
   hasTimeIn = true,
   hasTimeOut = true,
   initialAssigned = EMPTY_ASSIGNED,
@@ -235,17 +235,19 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
         <div className="rounded-2xl border border-[#E5E0EB] bg-[#F9F7FA] p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#24133F]">{sessionName}</span>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                sessionStatus === 'Active'
-                  ? 'bg-[#17B556] text-white'
-                  : sessionStatus === 'Upcoming'
-                  ? 'bg-[#F59E0B] text-white'
-                  : 'bg-[#E4F7EB] text-[#11883E] border border-[#17B556]/30'
-              }`}
-            >
-              {sessionStatus}
-            </span>
+            {sessionStatus && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                  sessionStatus === 'Active'
+                    ? 'bg-[#17B556] text-white'
+                    : sessionStatus === 'Upcoming'
+                    ? 'bg-[#F59E0B] text-white'
+                    : 'bg-[#E4F7EB] text-[#11883E] border border-[#17B556]/30'
+                }`}
+              >
+                {sessionStatus}
+              </span>
+            )}
           </div>
 
           {/* Inline Date & Time Windows */}
