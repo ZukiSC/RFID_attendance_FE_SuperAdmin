@@ -248,14 +248,14 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
             </span>
           </div>
 
-          {/* Separated Date & Time Windows */}
-          <div className="mt-3 space-y-2 border-t border-[#E5E0EB]/60 pt-2.5">
+          {/* Inline Date & Time Windows */}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0EB]/60 pt-2.5">
             <div className="flex items-center gap-1.5 text-xs text-[#756883]">
               <Calendar className="h-3.5 w-3.5 text-[#756883] shrink-0" />
               <span className="font-semibold text-[#24133F]">{sessionDate}</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {sessionTime.includes('·') ? (
                 <>
                   <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
