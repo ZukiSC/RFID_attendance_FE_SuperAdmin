@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, Calendar, Clock, MapPin, Check, X } from 'lucide-react';
 import { Drawer } from '../../../components/common/Drawer';
 import { Checkbox } from '../../../components/common/Checkbox';
@@ -79,6 +80,12 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
   const [locations, setLocations] = useState<LocationRecord[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hoveredTooltip, setHoveredTooltip] = useState<{
+    name: string;
+    subtitle: string;
+    x: number;
+    y: number;
+  } | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -153,6 +160,7 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
   }, [locations]);
 
   const handleRemoveAssigned = (id: string) => {
+    setHoveredTooltip(null);
     setAssigned((prev) => prev.filter((a) => a.id !== id));
   };
 
@@ -319,7 +327,23 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
                       : 'IN & OUT'
                     : null;
                 return (
-                  <div key={officer.id} className="group relative">
+                  <div
+                    key={officer.id}
+                    className="group relative"
+                    onMouseEnter={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const subtitle = [officer.location, dutyLabel].filter(Boolean).join(' · ');
+                      const centerX = rect.left + rect.width / 2;
+                      const clampedX = Math.min(Math.max(centerX, 110), window.innerWidth - 110);
+                      setHoveredTooltip({
+                        name: officer.name,
+                        subtitle,
+                        x: clampedX,
+                        y: rect.top - 8,
+                      });
+                    }}
+                    onMouseLeave={() => setHoveredTooltip(null)}
+                  >
                     <div className="relative rounded-full ring-2 ring-[#E9D5FF] transition-transform group-hover:scale-105">
                       <StudentAvatar
                         src={officer.avatarUrl ?? adminAvatarById.get(officer.id)}
@@ -336,16 +360,6 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
                     >
                       <X className="h-2.5 w-2.5" />
                     </button>
-
-                    {/* Hover tooltip with name & checkpoint */}
-                    <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#24133F] px-2.5 py-1.5 text-center shadow-lg opacity-0 transition-opacity group-hover:opacity-100">
-                      <p className="text-[11px] font-bold text-white leading-tight">{officer.name}</p>
-                      {(officer.location || dutyLabel) && (
-                        <p className="mt-0.5 text-[10px] font-medium text-purple-200 leading-tight">
-                          {[officer.location, dutyLabel].filter(Boolean).join(' · ')}
-                        </p>
-                      )}
-                    </div>
                   </div>
                 );
               })}
@@ -439,6 +453,21 @@ export const AssignOfficersDrawer: React.FC<AssignOfficersDrawerProps> = ({
           </div>
         </div>
       </div>
+      {hoveredTooltip &&
+        createPortal(
+          <div
+            className="pointer-events-none fixed z-[9999] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-[#24133F] px-2.5 py-1.5 text-center shadow-lg"
+            style={{ left: hoveredTooltip.x, top: hoveredTooltip.y }}
+          >
+            <p className="text-[11px] font-bold text-white leading-tight">{hoveredTooltip.name}</p>
+            {hoveredTooltip.subtitle && (
+              <p className="mt-0.5 text-[10px] font-medium text-purple-200 leading-tight">
+                {hoveredTooltip.subtitle}
+              </p>
+            )}
+          </div>,
+          document.body
+        )}
     </Drawer>
   );
 };
