@@ -1686,6 +1686,8 @@ export function AttendancePage() {
         sessionName={assigningSession?.session.name || ''}
         sessionTime={assigningSession?.session.timeWindow || ''}
         sessionDate={assigningSession?.dateStr || ''}
+        hasTimeIn={Boolean(assigningSession?.session.timeInStart && assigningSession?.session.timeInEnd)}
+        hasTimeOut={Boolean(assigningSession?.session.timeOutStart && assigningSession?.session.timeOutEnd)}
         sessionStatus={
           assigningSession?.session.status === 'Active'
             ? 'Active'
