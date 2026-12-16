@@ -128,7 +128,7 @@ export const NetworkStatusBanner: React.FC = () => {
   return (
     <aside
       aria-label="Network status banner"
-      className="fixed bottom-6 right-6 z-50 max-w-md w-[calc(100%-48px)] sm:w-auto animate-in fade-in slide-in-from-bottom-3 duration-200"
+      className="fixed top-6 left-1/2 -translate-x-1/2 z-[999] max-w-md w-[calc(100%-32px)] sm:w-auto animate-in fade-in slide-in-from-top-3 duration-200"
     >
       {status === 'offline' && (
         <div

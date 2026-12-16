@@ -29,6 +29,7 @@ type LiveOverviewData = {
   roster: StudentRosterStats;
   event: EventRecord | null;
   eventsInTerm?: EventRecord[];
+  checkpoints?: Array<{ name: string; total: number }>;
 };
 
 type HistoricalOverviewData = {
@@ -54,6 +55,30 @@ type EventOverviewData = {
 };
 
 type OverviewData = LiveOverviewData | HistoricalOverviewData | EventOverviewData;
+
+const OVERVIEW_CACHE_PREFIX = 'presnt_overview_cache:';
+
+function readOverviewCache(key: string): OverviewData | null {
+  try {
+    const raw =
+      window.localStorage.getItem(`${OVERVIEW_CACHE_PREFIX}${key}`) ||
+      window.localStorage.getItem(`${OVERVIEW_CACHE_PREFIX}latest`);
+    if (!raw) return null;
+    return JSON.parse(raw) as OverviewData;
+  } catch {
+    return null;
+  }
+}
+
+function writeOverviewCache(key: string, payload: OverviewData) {
+  try {
+    const serialized = JSON.stringify(payload);
+    window.localStorage.setItem(`${OVERVIEW_CACHE_PREFIX}${key}`, serialized);
+    window.localStorage.setItem(`${OVERVIEW_CACHE_PREFIX}latest`, serialized);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 const formatDay = (date: string) =>
   new Intl.DateTimeFormat('en-PH', {
@@ -104,7 +129,10 @@ function OverviewSkeleton() {
         <div className="pointer-events-none absolute -bottom-4 -right-2 sm:-bottom-[22px] sm:-right-2.5 md:-bottom-[26px] md:-right-3 z-20 opacity-30">
           <img
             src={hawiPeeking}
-            alt="Hawi mascot"
+            alt=""
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
             className="h-[195px] sm:h-[235px] md:h-[265px] w-auto object-contain drop-shadow-2xl"
           />
         </div>
@@ -243,6 +271,7 @@ export function OverviewPage() {
   const refresh = useCallback(async () => {
     const term = currentTermRef.current;
     const allTerms = termsRef.current;
+    const cacheKey = `${currentTermId || 'default'}:${selectedScope}`;
     setLoading(true);
     try {
       const allEvents = await adminService.getEvents().catch(() => [] as EventRecord[]);
@@ -291,7 +320,7 @@ export function OverviewPage() {
           }))
           .sort((a: any, b: any) => b.total - a.total);
 
-        setData({
+        const nextData: OverviewData = {
           mode: 'event',
           event: targetEvent,
           term: term || allTerms[0],
@@ -301,20 +330,41 @@ export function OverviewPage() {
           trend,
           checkpoints,
           roster,
-        });
+        };
+        setData(nextData);
+        writeOverviewCache(cacheKey, nextData);
       } else if (isViewingActive || !term) {
-        // Mode 1: Live Today Operations
-        const [metrics, roster] = await Promise.all([
+        // Mode 1: Live Today Operations + term-wide checkpoint totals so All Events matches Total Scans
+        const [metrics, roster, reportRes] = await Promise.all([
           adminService.getMetrics(),
           studentService.getRosterStats(),
+          request
+            .get<any>('/reports', {
+              params: {
+                ...(term?.id ? { termId: term.id } : {}),
+                limit: 1,
+              },
+            })
+            .catch(() => null),
         ]);
-        setData({
+        const rawCheckpoints = Array.isArray(reportRes?.checkpoints) ? reportRes.checkpoints : [];
+        const checkpoints = rawCheckpoints
+          .map((c: any) => ({
+            name: c.name || 'Checkpoint',
+            total: c.total ?? (c.inScans ?? 0) + (c.outScans ?? 0),
+          }))
+          .sort((a: any, b: any) => b.total - a.total);
+
+        const nextData: OverviewData = {
           mode: 'live',
           metrics,
           roster,
           event: activeRes?.event || null,
           eventsInTerm: termEvents,
-        });
+          checkpoints: checkpoints.length > 0 ? checkpoints : undefined,
+        };
+        setData(nextData);
+        writeOverviewCache(cacheKey, nextData);
       } else {
         // Mode 2: Historical Term Archive
         const [reportRes, roster] = await Promise.all([
@@ -338,7 +388,7 @@ export function OverviewPage() {
           }))
           .sort((a: any, b: any) => b.total - a.total);
 
-        setData({
+        const nextData: OverviewData = {
           mode: 'historical',
           term,
           events: termEvents,
@@ -346,10 +396,16 @@ export function OverviewPage() {
           trend,
           checkpoints,
           roster,
-        });
+        };
+        setData(nextData);
+        writeOverviewCache(cacheKey, nextData);
       }
     } catch (err: any) {
-      const msg = err?.response?.data?.error?.message || 'Could not load overview data. Showing cached view.';
+      const cached = readOverviewCache(cacheKey);
+      if (cached) {
+        setData((prev) => prev ?? cached);
+      }
+      const msg = err?.response?.data?.error?.message || (cached ? 'Could not refresh overview. Showing cached view.' : 'Could not load overview data while offline.');
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -371,6 +427,8 @@ export function OverviewPage() {
 
   const locations = isCustomScope
     ? (data?.checkpoints || []).map((c, i) => ({ id: String(i), name: c.name, scans: c.total }))
+    : data?.checkpoints && data.checkpoints.length > 0
+    ? data.checkpoints.map((c, i) => ({ id: String(i), name: c.name, scans: c.total }))
     : (data?.metrics.locationActivity || []).map((loc) => ({
         id: loc.id,
         name: loc.name,
@@ -389,8 +447,26 @@ export function OverviewPage() {
   const cardRate = data?.roster.active ? Math.round((data.roster.with_cards / data.roster.active) * 100) : 0;
   const hasAttendance = days.some((day) => day.timeIns + day.timeOuts > 0);
 
-  if (loading || !data) {
+  if (loading && !data) {
     return <OverviewSkeleton />;
+  }
+
+  if (!data) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-3xl border border-[#E5E0EB] bg-white px-6 py-16 text-center">
+        <p className="text-base font-extrabold text-[#24133F]">Overview unavailable offline</p>
+        <p className="mt-1 max-w-sm text-xs text-[#756883]">
+          No cached overview snapshot is saved yet. Reconnect to the internet and try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => void refresh()}
+          className="mt-4 rounded-xl bg-[#7026B7] px-4 py-2 text-xs font-bold text-white shadow-[0_4px_0_0_#451475] hover:bg-[#631FA4] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -421,7 +497,10 @@ export function OverviewPage() {
           <div className="pointer-events-none absolute -bottom-4 -right-2 sm:-bottom-[22px] sm:-right-2.5 md:-bottom-[26px] md:-right-3 z-20">
             <img
               src={hawiPeeking}
-              alt="Hawi mascot peeking"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="h-[195px] sm:h-[235px] md:h-[265px] w-auto object-contain drop-shadow-2xl"
             />
           </div>
@@ -450,7 +529,10 @@ export function OverviewPage() {
           <div className="pointer-events-none absolute -bottom-4 -right-2 sm:-bottom-[22px] sm:-right-2.5 md:-bottom-[26px] md:-right-3 z-20">
             <img
               src={hawiPeeking}
-              alt="Hawi mascot peeking"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="h-[195px] sm:h-[235px] md:h-[265px] w-auto object-contain drop-shadow-2xl"
             />
           </div>
@@ -479,7 +561,10 @@ export function OverviewPage() {
           <div className="pointer-events-none absolute -bottom-4 -right-2 sm:-bottom-[22px] sm:-right-2.5 md:-bottom-[26px] md:-right-3 z-20">
             <img
               src={hawiPeeking}
-              alt="Hawi mascot peeking"
+              alt=""
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
               className="h-[195px] sm:h-[235px] md:h-[265px] w-auto object-contain drop-shadow-2xl"
             />
           </div>
