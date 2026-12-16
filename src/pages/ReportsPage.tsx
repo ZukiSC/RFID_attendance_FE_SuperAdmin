@@ -741,16 +741,18 @@ export function ReportsPage() {
       const locationLabel = location === 'all' ? 'All Locations' : location;
 
       let allStudents: Array<{ id: string; name: string; course?: string; year_level?: number | null }> = [];
-      try {
-        const rosterRes = await request.get<{ students: any[] }>('/students/roster');
-        if (rosterRes?.students) {
-          allStudents = rosterRes.students.map((st) => ({
-            ...st,
-            name: formatStudentName(st.name),
-          }));
+      if (selected.length === 0) {
+        try {
+          const rosterRes = await request.get<{ students: any[] }>('/students/roster');
+          if (rosterRes?.students) {
+            allStudents = rosterRes.students.map((st) => ({
+              ...st,
+              name: formatStudentName(st.name),
+            }));
+          }
+        } catch {
+          // non-blocking fallback
         }
-      } catch {
-        // non-blocking fallback
       }
 
       const { exportAttendance } = await import('./reportExports');
