@@ -106,7 +106,7 @@ export const CardRegisterActionsDropdown: React.FC<CardRegisterActionsDropdownPr
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-[#24133F]">Register Single Card</p>
-                <p className="text-[11px] text-[#756883] line-clamp-1">Quick 1-card registration into inventory</p>
+                <p className="text-[11px] text-[#756883] leading-snug">Quick 1-card registration into inventory</p>
               </div>
             </button>
 
@@ -127,7 +127,7 @@ export const CardRegisterActionsDropdown: React.FC<CardRegisterActionsDropdownPr
                     USB Reader
                   </span>
                 </div>
-                <p className="text-[11px] text-[#756883] line-clamp-1">Continuous tap &amp; numpad intake for batches of cards</p>
+                <p className="text-[11px] text-[#756883] leading-snug">Continuous tap &amp; numpad intake for batches of cards</p>
               </div>
             </button>
           </div>

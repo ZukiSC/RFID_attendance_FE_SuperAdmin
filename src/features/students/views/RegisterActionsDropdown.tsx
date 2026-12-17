@@ -110,7 +110,7 @@ export const RegisterActionsDropdown: React.FC<RegisterActionsDropdownProps> = (
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-[#24133F]">Add Single Student</p>
-                <p className="text-[11px] text-[#756883] line-clamp-1">Register student profile &amp; link card</p>
+                <p className="text-[11px] text-[#756883] leading-snug">Register student profile &amp; link card</p>
               </div>
             </button>
 
@@ -131,7 +131,7 @@ export const RegisterActionsDropdown: React.FC<RegisterActionsDropdownProps> = (
                     USB Reader
                   </span>
                 </div>
-                <p className="text-[11px] text-[#756883] line-clamp-1">Sequential tap-to-pair for students without a card</p>
+                <p className="text-[11px] text-[#756883] leading-snug">Sequential tap-to-pair for students without a card</p>
               </div>
             </button>
 
@@ -152,7 +152,7 @@ export const RegisterActionsDropdown: React.FC<RegisterActionsDropdownProps> = (
                     CSV / Excel
                   </span>
                 </div>
-                <p className="text-[11px] text-[#756883] line-clamp-1">Upload roster file with auto-pairing</p>
+                <p className="text-[11px] text-[#756883] leading-snug">Upload roster file with auto-pairing</p>
               </div>
             </button>
 

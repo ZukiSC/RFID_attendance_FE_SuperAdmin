@@ -127,6 +127,7 @@ export function AttendancePage() {
   const [selectedEventId, setSelectedEventId] = useState<string>(() => searchParams.get('eventId') || '');
   const [eventData, setEventData] = useState<EventData | null>(null);
   const [serverActiveId, setServerActiveId] = useState<string | null>(null);
+  const [completedEventIds, setCompletedEventIds] = useState<Set<string>>(new Set());
   const [eventToDelete, setEventToDelete] = useState<{ id: string; name: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -274,9 +275,29 @@ export function AttendancePage() {
       };
     });
 
-    const evRawStatus = getEventStatus(ev.start_date, ev.end_date);
+    const allSessionsCompleted =
+      sessions.length > 0 &&
+      sessions.every((s) => getSessionStatus(s.date, s.time_in_start, s.time_out_end) === 'closed');
+    const evRawStatus = allSessionsCompleted
+      ? 'completed'
+      : getEventStatus(ev.start_date, ev.end_date);
     const evStatus: EventData['status'] =
       evRawStatus === 'ongoing' ? 'Ongoing' : evRawStatus === 'upcoming' ? 'Upcoming' : 'Completed';
+
+    setCompletedEventIds((prev) => {
+      const has = prev.has(ev.id);
+      if (allSessionsCompleted && !has) {
+        const next = new Set(prev);
+        next.add(ev.id);
+        return next;
+      }
+      if (!allSessionsCompleted && has) {
+        const next = new Set(prev);
+        next.delete(ev.id);
+        return next;
+      }
+      return prev;
+    });
 
     setEventData({
       id: ev.id,
@@ -303,19 +324,49 @@ export function AttendancePage() {
           adminService.getActiveEvent().catch(() => ({ active_event_id: null, event: null })),
         ]);
         setEvents(allEvents);
+
+        // Check sessions of date-ongoing events: if all sessions are closed, treat event as completed (ADL-21)
+        const dateOngoingEvents = allEvents.filter(
+          (e) => getEventStatus(e.start_date, e.end_date) === 'ongoing'
+        );
+        const sessionCompletedSet = new Set<string>();
+        await Promise.all(
+          dateOngoingEvents.map(async (ev) => {
+            try {
+              const evSessions = await adminService.getSessions(ev.id);
+              if (
+                evSessions.length > 0 &&
+                evSessions.every(
+                  (s) => getSessionStatus(s.date, s.time_in_start, s.time_out_end) === 'closed'
+                )
+              ) {
+                sessionCompletedSet.add(ev.id);
+              }
+            } catch {
+              // Non-fatal: fall back to date-based status
+            }
+          })
+        );
+        setCompletedEventIds(sessionCompletedSet);
+
+        const effectiveStatus = (ev: EventRecord) =>
+          sessionCompletedSet.has(ev.id)
+            ? 'completed'
+            : getEventStatus(ev.start_date, ev.end_date);
+
         let activeId: string | null = null;
         if (activeRes && activeRes.active_event_id) {
           const ev = allEvents.find((e) => e.id === activeRes.active_event_id);
-          if (ev && getEventStatus(ev.start_date, ev.end_date) !== 'completed') {
+          if (ev && effectiveStatus(ev) !== 'completed') {
             activeId = activeRes.active_event_id;
           }
         }
 
         // Automatic ongoing event promotion
-        const ongoingEvent = allEvents.find((e) => getEventStatus(e.start_date, e.end_date) === 'ongoing');
+        const ongoingEvent = allEvents.find((e) => effectiveStatus(e) === 'ongoing');
         if (ongoingEvent) {
           const currentEv = allEvents.find((e) => e.id === activeId);
-          if (!currentEv || getEventStatus(currentEv.start_date, currentEv.end_date) !== 'ongoing') {
+          if (!currentEv || effectiveStatus(currentEv) !== 'ongoing') {
             activeId = ongoingEvent.id;
             if (
               activeRes?.active_event_id !== ongoingEvent.id &&
@@ -381,7 +432,7 @@ export function AttendancePage() {
       return;
     }
     const ev = events.find((item) => item.id === eventId);
-    if (ev && getEventStatus(ev.start_date, ev.end_date) === 'completed') {
+    if (ev && (completedEventIds.has(ev.id) || getEventStatus(ev.start_date, ev.end_date) === 'completed')) {
       showFeedback(`Cannot set completed event "${eventName}" as active.`, 'warning');
       return;
     }
@@ -805,7 +856,9 @@ export function AttendancePage() {
       }
 
       if (statusFilter !== 'all') {
-        const evRawStatus = getEventStatus(ev.start_date, ev.end_date);
+        const evRawStatus = completedEventIds.has(ev.id)
+          ? 'completed'
+          : getEventStatus(ev.start_date, ev.end_date);
         if (evRawStatus !== statusFilter) return false;
       }
 
@@ -1329,7 +1382,9 @@ export function AttendancePage() {
             <div className="grid grid-cols-1 gap-3.5">
               {filteredEventsList.map((ev) => {
                 const dateInfo = formatDateRangeLabel(ev.start_date, ev.end_date);
-                const evRawStatus = getEventStatus(ev.start_date, ev.end_date);
+                const evRawStatus = completedEventIds.has(ev.id)
+                  ? 'completed'
+                  : getEventStatus(ev.start_date, ev.end_date);
                 const isCompleted = evRawStatus === 'completed';
                 const isActiveCampus = ev.id === serverActiveId && !isCompleted;
 
