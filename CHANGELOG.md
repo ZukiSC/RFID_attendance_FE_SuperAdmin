@@ -2,6 +2,54 @@
 
 All notable changes to the Presnt Super Admin Web App are documented in this file.
 
+## [0.9.2](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/compare/v0.9.1...v0.9.2) (2026-12-17)
+
+
+### Features
+
+* assign/remove student as LSG admin ([#334](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/334)) ([129afe4](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/129afe478728964a5450b3699348a3c889bc640b))
+* **audit:** add role badges, friendly action pills, Hide Logins toggle, and CSV export ([#343](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/343)) ([db4cea8](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/db4cea8f0a8f987c754fd8485da6ca24e0c8b6a9))
+* **audit:** role badges, friendly action pills, Hide Logins toggle, and CSV export ([#344](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/344)) ([d242239](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/d2422392dbc3b003fe04468c9e283093b7cff911))
+* **avatar:** unify UserAvatar with real profile photos and default silhouette fallback ([5545722](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/55457222e24e267d5e57dbaf998939569fecd8af))
+* **avatar:** unify UserAvatar with real profile photos and default silhouette fallback ([1501ca6](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/1501ca6f578aed07e94036d239512207d317819a))
+* **profile:** add hover camera overlay to change Super Admin avatar ([#331](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/331)) ([4e8928a](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/4e8928ab274006a70c4761df1adfdf27145a2eb7))
+* **profile:** add hover camera overlay to change Super Admin avatar ([#332](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/332)) ([2ed435c](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/2ed435c435fe1377e79106722c98f93f635cc0a8))
+* **students:** add Assign/Remove LSG Admin controls in StudentProfileDrawer and LSG badge ([#333](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/333)) ([cd94be5](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/cd94be56563030ce61c28f545a2c29054a7790dd))
+* **ui:** use PageSkeleton inside layout on route load and static Hawi on boot ([#326](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/326)) ([7358d73](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/7358d7338c0134835935e3b18aeaffeb546c81b4))
+* **ui:** use PageSkeleton inside layout on route load and static Hawi on boot ([#327](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/327)) ([b7abbfb](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/b7abbfbc20b14e2f96ee0d63a94135edf798c276))
+
+
+### Bug Fixes
+
+* **admins:** display Student ID instead of synthetic [@ndmc](https://github.com/ndmc).edu.ph email ([#337](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/337)) ([bf11247](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/bf1124715f718b51e7c09c5cca103bc94716a0b0))
+* **admins:** strip synthetic [@ndmc](https://github.com/ndmc).edu.ph domain on LSG admin accounts ([#338](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/338)) ([9865c98](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/9865c98de05cd36e8e620ccb1ddd177e472ad7c4))
+* **audit:** interactive Eye / EyeOff toggle for login visibility ([#346](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/346)) ([073297a](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/073297a4cc0df9e67adfd442eefde9751a30245b))
+* **audit:** toggle open Eye icon when logins are visible and EyeOff when hidden ([#345](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/345)) ([3563667](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/356366745e26415af0a5d6e0e53bd6d6f85cd58f))
+* **audit:** use DefaultAvatar person icon in Audit Log ([#348](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/348)) ([55e2274](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/55e2274d7d6d525714d715e1a2136ada89b70ec6))
+* **audit:** use DefaultAvatar person icon instead of initials ([#347](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/347)) ([78f64ea](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/78f64eab531a1ae2a2d29872ddd5038a8ca9a6a5))
+* **auth:** update login field label and placeholder to Admin ID or Email ([#339](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/339)) ([58a4c6d](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/58a4c6d3c1ab7c4fda7443b0dd1546f08f29ebba))
+* **auth:** update login label to Admin ID or Email ([#340](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/340)) ([bd129e1](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/bd129e1d81a6628f2941f558a3d21365aa30738b))
+* **cards:** remove handoff note from Issue RFID card modal ([#350](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/350)) ([b633a45](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/b633a45d12d6aa31461912ab34abed7d90a902fe))
+* **cards:** remove optional handoff note input from Issue RFID card modal ([#349](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/349)) ([5cbe601](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/5cbe601ca688685938f26f862d601212bc4269e1))
+* **events:** 2-line officer rows & smart Time-In/Time-Out duty lock ([#352](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/352)) ([0262165](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/0262165d6756edad6f19f2619a65206e57a4a383))
+* **events:** align date and time inline in AssignOfficersDrawer ([#360](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/360)) ([47b0029](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/47b0029de3d2d6472ade6a693af417e02cb49043))
+* **events:** compact AssignOfficersDrawer UX ([#356](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/356)) ([5bdf979](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/5bdf9794435d1c52ed38aff201ec2add0716d4e4))
+* **events:** compact AssignOfficersDrawer with wrapping avatar chips, no subheader, and inline location ([#355](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/355)) ([5a49cae](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/5a49cae052e43d855c1b8aa2cc6730eeb69ffc86))
+* **events:** fix hover tooltip clipping in AssignOfficersDrawer ([#358](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/358)) ([afc36e9](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/afc36e95c09cdb2a0476fa42c19dae67ffcfeb98))
+* **events:** hide misleading default Active pill when creating a new event ([#361](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/361)) ([e654bf8](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/e654bf8c88432207f3bcf0adaf60b77dfec6aac4))
+* **events:** only render sessionStatus pill when provided ([#362](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/362)) ([e03e2ba](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/e03e2ba757046b1a619df885a1ce0625dd12279d))
+* **events:** place session time inline with date in AssignOfficersDrawer header ([#359](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/359)) ([7dafe17](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/7dafe1749af76a51781cb1c66f1b40c6a7e7a39e))
+* **events:** portal assigned officer hover tooltip so it never clips ([#357](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/357)) ([ab67e44](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/ab67e446c12bb8cda245b7265f6e3c59007669e7))
+* **events:** prevent officer name wrapping and lock duty type to session window ([#351](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/351)) ([c69b550](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/c69b550047f811ed8e030889114bdb5e8a90151e))
+* **events:** remove hardcoded Online badge from AssignOfficersDrawer ([#353](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/353)) ([6133d84](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/6133d84e750753d79cde3c486295d803b0048102))
+* **events:** remove misleading hardcoded Online pill in AssignOfficersDrawer ([#354](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/354)) ([a81196f](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/a81196ff6a51bd1630634b9b0ce8dd4fb24c4683))
+* **qa:** fix ADL-14, ADL-15, ADL-16, and ADL-17 in Super Admin ([#364](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/364)) ([a9ebd30](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/a9ebd30d45c717d2243fcd546f270abeaa9b5a1e))
+* **qa:** resolve ADL-14 offline overview, ADL-15 checkpoint counts, ADL-16 toast position, and ADL-17 selected export ([#363](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/363)) ([9d6ec08](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/9d6ec082b17d43f08529f73e2315297bc5befe19))
+* **students:** update LSG Admin modal copy ([#336](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/336)) ([d7b06f4](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/d7b06f449416308e46e74983a812e4814735ced7))
+* **students:** update LSG Admin modal copy to Presnt App as Admin ([#335](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/335)) ([670cb5e](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/670cb5e5df2363b9b97c67343b176fd440d388e1))
+* **students:** use Admin instead of LSG on badge and drawer ([#342](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/342)) ([f0a0c3a](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/f0a0c3a82af82bc5a61d48afaf4e4153818a8358))
+* **students:** use Admin label instead of LSG on badge, pill, and modal ([#341](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/341)) ([2a5e563](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/2a5e563f1b9b5b82c5e78d9ff13c20ea97b5bec7))
+
 ## [0.9.1](https://github.com/matty-kun/RFID_attendance_FE_SuperAdmin/compare/v0.9.0...v0.9.1) (2026-12-11)
 
 
