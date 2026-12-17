@@ -17,7 +17,7 @@ import { request } from '../services/apiClient';
 import { toast } from '../context';
 import type { StudentRosterStats } from '../features/students/models';
 import type { AcademicTerm, DashboardMetrics, EventRecord } from '../types';
-import hawiPeeking from '../assets/illustrations/Hawi Peeking.png';
+import hawiPeeking from '../assets/illustrations/Hawi Peeking.png?inline';
 // TEMP: Scan-to-Confirmation Time Tracking (Testing Only — remove before production)
 import { ScanTimingTestPanel } from '../components/testing/ScanTimingTestPanel';
 import { cn } from '../utils/cn';
@@ -208,14 +208,18 @@ export function OverviewPage() {
   const currentTerm = selectedTerm || activeTerm || terms[0];
   const isViewingActive = Boolean(activeTerm && currentTerm ? currentTerm.id === activeTerm.id : true);
 
-  const [data, setData] = useState<OverviewData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<OverviewData | null>(() => readOverviewCache('latest'));
+  const [loading, setLoading] = useState<boolean>(() => !readOverviewCache('latest'));
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const [selectedScope, setSelectedScope] = useState<string>('auto');
   const [isEventTrayOpen, setIsEventTrayOpen] = useState(false);
   const [isClosingTray, setIsClosingTray] = useState(false);
   const isPillOpen = isEventTrayOpen && !isClosingTray;
-  const [eventsInTerm, setEventsInTerm] = useState<EventRecord[]>([]);
+  const [eventsInTerm, setEventsInTerm] = useState<EventRecord[]>(() => {
+    const cached = readOverviewCache('latest');
+    if (!cached) return [];
+    return cached.mode === 'historical' ? cached.events : cached.eventsInTerm ?? [];
+  });
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const closeTrayWithAnim = useCallback((onComplete?: () => void) => {
@@ -272,6 +276,18 @@ export function OverviewPage() {
     const term = currentTermRef.current;
     const allTerms = termsRef.current;
     const cacheKey = `${currentTermId || 'default'}:${selectedScope}`;
+
+    // Fast-path when browser is offline: immediately render cached snapshot without waiting on timeouts
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const cached = readOverviewCache(cacheKey);
+      if (cached) {
+        setData(cached);
+        setEventsInTerm(cached.mode === 'historical' ? cached.events : cached.eventsInTerm ?? []);
+      }
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const allEvents = await adminService.getEvents().catch(() => [] as EventRecord[]);
@@ -414,6 +430,16 @@ export function OverviewPage() {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    const handleOnline = () => {
+      void refresh();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+    };
   }, [refresh]);
 
   // Derived metrics and chart inputs depending on mode
@@ -713,7 +739,10 @@ export function OverviewPage() {
                       <div className="pointer-events-none absolute -bottom-3 -right-2 sm:-bottom-4 sm:-right-2 z-20">
                         <img
                           src={hawiPeeking}
-                          alt="Hawi mascot"
+                          alt=""
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
                           className="h-24 sm:h-28 w-auto object-contain drop-shadow-xl transition-transform group-hover:scale-105"
                         />
                       </div>
