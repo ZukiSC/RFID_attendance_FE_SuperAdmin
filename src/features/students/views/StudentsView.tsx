@@ -163,7 +163,7 @@ export const StudentsView: React.FC = () => {
       if (cardStatusFilter === 'with_card' && !student.rfid_uid) return false;
       if (cardStatusFilter === 'claimed' && (!student.rfid_uid || !student.card_claimed_at)) return false;
       if (cardStatusFilter === 'unclaimed' && (!student.rfid_uid || Boolean(student.card_claimed_at))) return false;
-      if (cardStatusFilter === 'without_card' && Boolean(student.rfid_uid)) return false;
+      if (cardStatusFilter === 'without_card' && (Boolean(student.rfid_uid) || Boolean(student.is_lsg_admin))) return false;
       if (!q) return true;
       const nameMatch = student.name.toLowerCase().includes(q);
       const idMatch = student.student_id.toLowerCase().includes(q);
@@ -338,18 +338,28 @@ export const StudentsView: React.FC = () => {
           {cardStatusFilter === 'without_card' && (
             <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-[#7026B7]" />
           )}
-          <p className="text-xs font-medium text-slate-500">Students without cards</p>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-              {isLoading && students.length === 0 ? '—' : studentStats.without_cards.toLocaleString()}
-            </span>
-            <span className="text-[11px] font-semibold text-amber-700">
-              {studentStats.active > 0 ? `${Math.round((studentStats.without_cards / studentStats.active) * 100)}%` : '0%'}
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">
-            {studentStats.without_cards === 0 ? 'Every student has a card' : 'Needs an RFID card to tap in'}
-          </p>
+          {(() => {
+            const withoutCardsCount =
+              studentTab === 'active' && students.length > 0
+                ? cardlessStudents.length
+                : studentStats.without_cards;
+            return (
+              <>
+                <p className="text-xs font-medium text-slate-500">Students without cards</p>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <span className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                    {isLoading && students.length === 0 ? '—' : withoutCardsCount.toLocaleString()}
+                  </span>
+                  <span className="text-[11px] font-semibold text-amber-700">
+                    {studentStats.active > 0 ? `${Math.round((withoutCardsCount / studentStats.active) * 100)}%` : '0%'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  {withoutCardsCount === 0 ? 'Every student has a card' : 'Needs an RFID card to tap in'}
+                </p>
+              </>
+            );
+          })()}
         </button>
       </div>
 

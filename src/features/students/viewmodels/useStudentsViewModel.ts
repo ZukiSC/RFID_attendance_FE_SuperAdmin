@@ -283,9 +283,9 @@ export const useStudentsViewModel = (showArchived = false, termId?: string): Use
     [inventoryCards]
   );
 
-  // Students who do not have an RFID card paired yet
+  // Students who do not have an RFID card paired yet (excluding Admin accounts)
   const cardlessStudents = useMemo(
-    () => students.filter((s) => !s.archived_at && !s.rfid_uid),
+    () => students.filter((s) => !s.archived_at && !s.rfid_uid && !s.is_lsg_admin),
     [students]
   );
 
