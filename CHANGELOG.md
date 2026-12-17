@@ -2,6 +2,15 @@
 
 All notable changes to the Presnt Super Admin Web App are documented in this file.
 
+## [0.9.3](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/compare/v0.9.2...v0.9.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **overview:** bulletproof offline cache hydration and inlined Hawi mascot (ADL-14) ([#366](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/366)) ([#367](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/367)) ([91e5913](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/91e59131e0611e152c72462ee47927241b928d4f))
+* **qa:** fix ADL-21, ADL-22, and ADL-23 in Super Admin ([#370](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/370)) ([41a39ff](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/41a39ffc783c46739343c035784c6edc48ba3322))
+* **students:** exclude Admin accounts from Students without cards count and filter (ADL-24) ([#372](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/issues/372)) ([32d6c22](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/commit/32d6c229015f3884b83d6d6a18070ab55aaa88ca))
+
 ## [0.9.2](https://github.com/ZukiSC/RFID_attendance_FE_SuperAdmin/compare/v0.9.1...v0.9.2) (2026-12-17)
 
 
