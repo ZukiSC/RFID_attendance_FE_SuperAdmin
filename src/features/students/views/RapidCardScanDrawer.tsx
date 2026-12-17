@@ -241,10 +241,16 @@ export const RapidCardScanDrawer: React.FC<RapidCardScanDrawerProps> = ({
     inputRef.current?.focus();
   };
 
-  // Build available course filter pills from cardless students
+  // Exclude accounts assigned as Admin — admins should not be linked to an RFID card in Rapid Card Scanner
+  const eligibleCardlessStudents = useMemo(
+    () => cardlessStudents.filter((s) => !s.is_lsg_admin),
+    [cardlessStudents]
+  );
+
+  // Build available course filter pills from eligible cardless students
   const courseOptions = useMemo(() => {
     const counts = new Map<string, { label: string; count: number }>();
-    for (const s of cardlessStudents) {
+    for (const s of eligibleCardlessStudents) {
       const norm = normalizeCourse(s.course) || 'Unassigned';
       const existing = counts.get(norm);
       if (existing) {
@@ -259,7 +265,7 @@ export const RapidCardScanDrawer: React.FC<RapidCardScanDrawerProps> = ({
     return Array.from(counts.entries())
       .map(([value, info]) => ({ value, ...info }))
       .sort((a, b) => a.label.localeCompare(b.label));
-  }, [cardlessStudents]);
+  }, [eligibleCardlessStudents]);
 
   // Reset selectedCourse to ALL if the selected course no longer has remaining cardless students
   useEffect(() => {
@@ -272,8 +278,8 @@ export const RapidCardScanDrawer: React.FC<RapidCardScanDrawerProps> = ({
   const orderedQueue = useMemo(() => {
     const filtered =
       selectedCourse === 'ALL'
-        ? cardlessStudents
-        : cardlessStudents.filter((s) => (normalizeCourse(s.course) || 'Unassigned') === selectedCourse);
+        ? eligibleCardlessStudents
+        : eligibleCardlessStudents.filter((s) => (normalizeCourse(s.course) || 'Unassigned') === selectedCourse);
 
     const sorted = [...filtered].sort((a, b) =>
       getLastNameSortKey(a.name).localeCompare(getLastNameSortKey(b.name), 'en', { sensitivity: 'base' })
@@ -304,7 +310,7 @@ export const RapidCardScanDrawer: React.FC<RapidCardScanDrawerProps> = ({
       }
     }
     return combined;
-  }, [cardlessStudents, selectedCourse, skippedIds, pinnedStudentId]);
+  }, [eligibleCardlessStudents, selectedCourse, skippedIds, pinnedStudentId]);
 
   const currentStudent = orderedQueue[0];
   const upcomingStudents = orderedQueue.slice(1);
@@ -534,7 +540,7 @@ export const RapidCardScanDrawer: React.FC<RapidCardScanDrawerProps> = ({
                   : 'bg-white border border-[#E5E0EB] text-[#756883] hover:bg-purple-50 hover:text-[#24133F]'
               }`}
             >
-              All ({cardlessStudents.length})
+              All ({eligibleCardlessStudents.length})
             </button>
             {courseOptions.map((opt) => (
               <button
