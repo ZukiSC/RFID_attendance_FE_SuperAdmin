@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { UserAvatar } from '../components/common/DefaultAvatar';
 import {
   Activity,
   AlertCircle,
@@ -214,6 +215,7 @@ export function AttendancePage() {
             id: assignment.admin_id,
             name: assignment.admin_name,
             initials: assignment.admin_name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join(''),
+            avatarUrl: assignment.admin_avatar_url ?? null,
             role: assignment.admin_role === 'super_admin' ? 'Super Admin' : 'Admin',
             location: assignment.location_name,
             locationId: assignment.location_id,
@@ -1162,9 +1164,7 @@ export function AttendancePage() {
                                     key={officer.id}
                                     className="flex items-center gap-2 rounded-full border border-[#E5E0EB] bg-white py-1 pl-1.5 pr-3 shadow-2xs"
                                   >
-                                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E9D5FF] text-[10px] font-bold text-[#6D21A8]">
-                                      {officer.initials}
-                                    </div>
+                                    <UserAvatar src={officer.avatarUrl} alt={officer.name} className="h-6 w-6" />
                                     <div className="text-left">
                                       <p className="text-[11px] font-bold leading-tight text-[#24133F]">
                                         {officer.name}

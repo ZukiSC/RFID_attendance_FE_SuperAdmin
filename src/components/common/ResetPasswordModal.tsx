@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UserAvatar } from './DefaultAvatar';
 import { KeyRound, Eye, EyeOff, AlertCircle, Check } from 'lucide-react';
 import { Modal } from './Modal';
 import { Button } from './Button';
@@ -130,15 +131,6 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
     }
   };
 
-  const initials = account?.name
-    ? account.name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0].toUpperCase())
-        .join('')
-    : '';
-
   return (
     <Modal
       isOpen={isOpen && Boolean(account)}
@@ -158,17 +150,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
               {account.type === 'Student' ? 'Selected Student' : 'Selected Account'}
             </p>
             <div className="flex items-center gap-3">
-              {account.avatarUrl ? (
-                <img
-                  src={account.avatarUrl}
-                  alt={account.name}
-                  className="h-11 w-11 shrink-0 rounded-full object-cover border border-[#E5E0EB]"
-                />
-              ) : (
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F2E9FC] text-sm font-bold text-[#7026B7]">
-                  {initials}
-                </div>
-              )}
+              <UserAvatar src={account.avatarUrl} alt={account.name} className="h-11 w-11 border border-[#E5E0EB]" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="truncate text-sm font-extrabold text-[#24133F]">

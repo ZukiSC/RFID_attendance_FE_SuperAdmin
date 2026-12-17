@@ -80,3 +80,10 @@ export function StudentAvatar({
     />
   );
 }
+
+/**
+ * General circular avatar component for both students and admins/officers.
+ * Renders the real profile picture with single retry and falls back to DefaultAvatar.
+ */
+export const UserAvatar = StudentAvatar;
+export type UserAvatarProps = StudentAvatarProps;

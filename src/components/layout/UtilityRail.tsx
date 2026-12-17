@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { UserAvatar } from '../common/DefaultAvatar';
 import { Camera, GraduationCap, LogOut, Shield } from 'lucide-react';
 import { useAuth } from '../../features/auth';
 import { toast } from '../../context';
@@ -81,8 +82,6 @@ export function UtilityRail() {
     };
   }, [isOpen]);
 
-  const initials = user?.name ? user.name.slice(0, 2).toUpperCase() : 'SA';
-
   return (
     <>
       {/* Floating Rail in bottom-left */}
@@ -129,13 +128,9 @@ export function UtilityRail() {
             isOpen
               ? 'ring-2 ring-brand-600 ring-offset-2'
               : 'hover:ring-2 hover:ring-brand-300'
-          } bg-[#DFE8F8] text-[11px] font-extrabold text-[#294B85]`}
+          }`}
         >
-          {user?.avatar_url ? (
-            <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            initials
-          )}
+          <UserAvatar src={user?.avatar_url} alt={user?.name || 'Account'} className="h-full w-full" />
         </button>
       </aside>
 
@@ -155,14 +150,10 @@ export function UtilityRail() {
                   onClick={() => avatarInputRef.current?.click()}
                   title="Change profile photo"
                   aria-label="Change profile photo"
-                  className="group relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#DFE8F8] text-[#294B85] font-extrabold text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-[#7026B7]"
+                  className="group relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[#7026B7]"
                 >
-                  {user?.avatar_url ? (
-                    <img src={user.avatar_url} alt="" className="h-full w-full rounded-xl object-cover" />
-                  ) : (
-                    initials
-                  )}
-                  <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                  <UserAvatar src={user?.avatar_url} alt={user?.name || 'Administrator'} className="h-9 w-9" />
+                  <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                     <Camera className="h-4 w-4 text-white" />
                   </span>
                 </button>

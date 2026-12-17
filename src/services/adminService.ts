@@ -113,6 +113,7 @@ export interface SessionOfficers {
     admin_id: string;
     admin_name: string;
     admin_role: 'admin' | 'super_admin';
+    admin_avatar_url?: string | null;
     location_id: string;
     location_name: string;
     type: 'time_in' | 'time_out';
