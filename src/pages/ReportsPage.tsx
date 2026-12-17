@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRightLeft, Calendar, CalendarDays, Clock, GraduationCap, MapPin, Search } from 'lucide-react';
-import { DefaultAvatar } from '../components/common/DefaultAvatar';
+import { UserAvatar } from '../components/common/DefaultAvatar';
 import { toast } from '../context';
 import { Dropdown } from '../components/common/Dropdown';
 import { ExportButton, type ExportFormat } from '../components/common/ExportButton';
@@ -527,6 +527,15 @@ export function ReportsPage() {
       cancelled = true;
     };
   }, [termId]);
+
+  const rosterAvatarMap = useMemo(() => {
+    const map = new Map<string, string | null>();
+    for (const s of activeRoster) {
+      if (s.id) map.set(s.id, s.avatar_url ?? null);
+      if (s.student_id) map.set(s.student_id, s.avatar_url ?? null);
+    }
+    return map;
+  }, [activeRoster]);
 
   const rosterFilterParams = useMemo(
     () => ({
@@ -1398,7 +1407,11 @@ export function ReportsPage() {
                           }
                           className="flex items-center gap-2.5 text-left cursor-pointer group"
                         >
-                          <DefaultAvatar className="h-7 w-7" />
+                          <UserAvatar
+                            src={(record as any).avatarUrl ?? (record as any).avatar_url ?? rosterAvatarMap.get(record.id) ?? null}
+                            alt={record.name}
+                            className="h-7 w-7"
+                          />
                           <span className="font-semibold text-[#24133F] text-xs group-hover:text-[#7026B7] transition-colors">
                             {record.name}
                           </span>
@@ -1477,7 +1490,7 @@ export function ReportsPage() {
                           onClick={() => setSelectedStudentForProfile(item.student)}
                           className="flex items-center gap-2.5 text-left cursor-pointer group"
                         >
-                          <DefaultAvatar className="h-7 w-7" />
+                          <UserAvatar src={item.student.avatar_url} alt={item.student.name} className="h-7 w-7" />
                           <div>
                             <div className="font-semibold text-[#24133F] text-xs group-hover:text-[#7026B7] transition-colors">
                               {item.student.name}
@@ -1544,7 +1557,7 @@ export function ReportsPage() {
                           onClick={() => setSelectedStudentForProfile(st)}
                           className="flex items-center gap-2.5 text-left cursor-pointer group"
                         >
-                          <DefaultAvatar className="h-7 w-7" />
+                          <UserAvatar src={st.avatar_url} alt={st.name} className="h-7 w-7" />
                           <div>
                             <div className="font-semibold text-[#24133F] text-xs group-hover:text-[#7026B7] transition-colors">
                               {st.name}

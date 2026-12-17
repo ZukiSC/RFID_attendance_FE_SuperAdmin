@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { UserAvatar } from '../../../components/common/DefaultAvatar';
 import { useAdminsViewModel } from '../viewmodels';
 import { Button } from '../../../components/common/Button';
 import { Dropdown } from '../../../components/common/Dropdown';
@@ -60,7 +61,6 @@ export const AdminsView: React.FC<AdminsViewProps> = ({ isDrawer = false }) => {
   const [showTemporaryPassword, setShowTemporaryPassword] = useState(false);
   const visibleAdmins = admins.filter((admin) => roleFilter === 'all' || admin.role === roleFilter);
   const selectedAdmin = admins.find((admin) => admin.id === selectedAdminId) ?? null;
-  const initials = (fullName: string) => fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
 
   return (
     <div className={cn('w-full text-[#24133F] flex flex-col', isDrawer ? 'flex-1 min-h-full' : 'mx-auto max-w-[1120px] space-y-4')}>
@@ -151,7 +151,7 @@ export const AdminsView: React.FC<AdminsViewProps> = ({ isDrawer = false }) => {
               >
                 {/* Left: Avatar + Details */}
                 <div className="flex min-w-0 items-center gap-4">
-                  {admin.avatar_url ? <img src={admin.avatar_url} alt="" className="h-14 w-14 shrink-0 rounded-full border-2 border-purple-100 object-cover shadow-xs" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-purple-100 bg-purple-50 text-lg font-black text-[#7026B7]">{initials(admin.name)}</span>}
+                  <UserAvatar src={admin.avatar_url} alt={admin.name} className="h-14 w-14 border-2 border-purple-100 shadow-xs" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="truncate text-base font-black text-[#24133F]">{admin.name}</span>

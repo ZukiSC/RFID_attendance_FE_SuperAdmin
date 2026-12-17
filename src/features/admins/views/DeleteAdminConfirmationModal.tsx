@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UserAvatar } from '../../../components/common/DefaultAvatar';
 import {
   AlertTriangle,
   Trash2,
@@ -46,13 +47,6 @@ export const DeleteAdminConfirmationModal: React.FC<DeleteAdminConfirmationModal
   const targetIdentifier = acct.display.toLowerCase();
   const isMatch = confirmInput.trim().toLowerCase() === targetIdentifier;
 
-  const initials = admin.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join('');
-
   const handleDelete = async () => {
     if (!isMatch || isDeleting) return;
     setIsDeleting(true);
@@ -89,7 +83,7 @@ export const DeleteAdminConfirmationModal: React.FC<DeleteAdminConfirmationModal
         {/* Admin Summary Card */}
         <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-3.5 pr-24 shadow-2xs">
           <div className="flex items-center gap-3 min-w-0">
-            {admin.avatar_url ? <img src={admin.avatar_url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#DFE8F8] text-xs font-black text-[#294B85]">{initials}</div>}
+            <UserAvatar src={admin.avatar_url} alt={admin.name} className="h-10 w-10" />
             <div className="min-w-0">
               <p className="text-sm font-bold text-[#24133F] truncate">{admin.name}</p>
               <p className="text-xs text-[#756883] truncate">{acct.display}</p>
