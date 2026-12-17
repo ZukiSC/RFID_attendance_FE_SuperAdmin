@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { UserAvatar } from '../../../components/common/DefaultAvatar';
 import { Archive, ArchiveRestore, CalendarDays, Camera, ChevronDown, Clock3, KeyRound, Loader2, Mail, MapPin, Pencil, Shield, Trash2, X } from 'lucide-react';
 import { Drawer } from '../../../components/common/Drawer';
 import { Modal } from '../../../components/common/Modal';
@@ -152,8 +153,6 @@ export const AdminProfileDrawer: React.FC<AdminProfileDrawerProps> = ({
     finally { setIsUploading(false); }
   };
 
-  const initials = admin?.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') ?? '';
-
   const saveName = async () => {
     if (!admin || !isEditingName || isSaving) return;
     const nextName = nameDraft.trim();
@@ -241,7 +240,7 @@ export const AdminProfileDrawer: React.FC<AdminProfileDrawerProps> = ({
           <div className="relative z-20 mt-3 mb-2 flex flex-col items-center justify-center">
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelect} className="hidden" aria-label="Choose administrator profile picture" />
             <div className="relative">
-              {admin.avatar_url ? <img src={admin.avatar_url} alt={admin.name} className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-[0_12px_28px_rgba(147,51,234,0.3)]" /> : <div className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-white bg-[#DFE8F8] text-3xl font-black text-[#294B85] shadow-[0_12px_28px_rgba(147,51,234,0.3)]">{initials}</div>}
+              <UserAvatar src={admin.avatar_url} alt={admin.name} className="h-32 w-32 border-4 border-white shadow-[0_12px_28px_rgba(147,51,234,0.3)]" />
               <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} aria-label="Change profile picture" title="Change profile picture" className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border border-purple-200 bg-white text-[#7C27BD] shadow-md hover:bg-purple-50 disabled:opacity-50">{isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}</button>
             </div>
             {admin.avatar_url && <button type="button" onClick={() => void handleRemovePhoto()} disabled={isUploading} className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-rose-700 shadow-sm hover:bg-rose-50 disabled:opacity-50">Remove photo</button>}

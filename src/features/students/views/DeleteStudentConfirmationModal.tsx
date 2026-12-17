@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UserAvatar } from '../../../components/common/DefaultAvatar';
 import {
   AlertTriangle,
   Trash2,
@@ -48,13 +49,6 @@ export const DeleteStudentConfirmationModal: React.FC<DeleteStudentConfirmationM
 
   const isMatch = confirmInput.trim().toUpperCase() === student.student_id.trim().toUpperCase();
 
-  const initials = student.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0].toUpperCase())
-    .join('');
-
   const handleDelete = async () => {
     if (!isMatch || isDeleting) return;
     setIsDeleting(true);
@@ -81,17 +75,7 @@ export const DeleteStudentConfirmationModal: React.FC<DeleteStudentConfirmationM
         {/* Student Summary Card */}
         <div className="rounded-2xl border border-[#E5E0EB] bg-[#FAF8FC] p-3.5 flex items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-3 min-w-0">
-            {student.avatar_url ? (
-              <img
-                src={student.avatar_url}
-                alt={student.name}
-                className="h-10 w-10 shrink-0 rounded-2xl object-cover border border-purple-200 shadow-2xs"
-              />
-            ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-100 text-[#7026B7] font-black text-xs border border-purple-200/80 shadow-2xs">
-                {initials}
-              </div>
-            )}
+            <UserAvatar src={student.avatar_url} alt={student.name} className="h-10 w-10 border border-purple-200 shadow-2xs" />
             <div className="min-w-0">
               <p className="text-sm font-extrabold text-[#24133F] truncate">{student.name}</p>
               <div className="flex flex-wrap items-center gap-1.5 mt-0.5">

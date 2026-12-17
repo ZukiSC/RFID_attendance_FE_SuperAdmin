@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { UserAvatar } from '../../../components/common/DefaultAvatar';
 import { cn } from '../../../utils/cn';
 import {
   Calendar,
@@ -1210,9 +1211,7 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
                                     }
                                     className="group flex items-center gap-1.5 rounded-full bg-white border border-[#E5E0EB] hover:border-[#451475] pl-1.5 pr-2.5 py-1 text-[11px] font-semibold text-[#24133F] transition-colors shadow-2xs"
                                   >
-                                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E9D5FF] text-[9px] font-bold text-[#6D21A8]">
-                                      {off.initials}
-                                    </div>
+                                    <UserAvatar src={off.avatarUrl} alt={off.name} className="h-5 w-5" />
                                     <span>{off.name}</span>
                                     {off.location && (
                                       <span className="flex items-center gap-0.5 rounded-full bg-[#FAF7FD] text-[9px] font-medium text-[#451475] px-1.5 py-0.2">
@@ -1298,9 +1297,7 @@ export const CreateEventModal: React.FC<CreateEventModalProps> = ({
                                     }
                                     className="group flex items-center gap-1.5 rounded-full bg-white border border-[#E5E0EB] hover:border-[#451475] pl-1.5 pr-2.5 py-1 text-[11px] font-semibold text-[#24133F] transition-colors shadow-2xs"
                                   >
-                                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E9D5FF] text-[9px] font-bold text-[#6D21A8]">
-                                      {off.initials}
-                                    </div>
+                                    <UserAvatar src={off.avatarUrl} alt={off.name} className="h-5 w-5" />
                                     <span>{off.name}</span>
                                     {off.location && (
                                       <span className="flex items-center gap-0.5 rounded-full bg-[#FAF7FD] text-[9px] font-medium text-[#451475] px-1.5 py-0.2">
